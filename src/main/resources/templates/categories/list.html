@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Categories', ~{::section})}">
+<section>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white fw-semibold">Add Category</div>
+                <div class="card-body">
+                    <form th:action="@{/categories}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Code</label>
+                            <input type="text" name="code" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Name</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Create Category</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light"><tr><th>ID</th><th>Code</th><th>Name</th></tr></thead>
+                        <tbody>
+                            <tr th:each="c : ${categories}">
+                                <td th:text="${c.id}"></td>
+                                <td th:text="${c.code}"></td>
+                                <td th:text="${c.name}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

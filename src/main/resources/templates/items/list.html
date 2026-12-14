@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout('Items Catalog', ~{::section})}">
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Items Catalog</h5>
+        <a sec:authorize="hasRole('GSSSR')" th:href="@{/items/new}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-circle me-1"></i>Add Item
+        </a>
+    </div>
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr><th>Code</th><th>Name</th><th>Category</th><th>Qty</th><th>Price</th><th>Status</th><th sec:authorize="hasRole('GSSSR')">Actions</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item : ${items}">
+                        <td th:text="${item.code}"></td>
+                        <td th:text="${item.name}"></td>
+                        <td th:text="${item.category.name}"></td>
+                        <td th:text="${item.quantity + ' ' + item.unit}"></td>
+                        <td th:text="${item.price}"></td>
+                        <td>
+                            <span th:class="${item.active} ? 'badge bg-success' : 'badge bg-secondary'"
+                                  th:text="${item.active} ? 'Active' : 'Inactive'"></span>
+                        </td>
+                        <td sec:authorize="hasRole('GSSSR')">
+                            <a th:href="@{'/items/' + ${item.id} + '/edit'}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <form th:action="@{'/items/' + ${item.id} + '/toggle-active'}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-warning">Toggle</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

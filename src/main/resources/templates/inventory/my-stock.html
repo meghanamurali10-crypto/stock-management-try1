@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('My Stock', ~{::section})}">
+<section>
+    <h5 class="mb-3">Department Inventory</h5>
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr><th>Item Code</th><th>Item Name</th><th>Category</th><th>Quantity</th><th>Unit</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${#lists.isEmpty(inventories)}">
+                        <td colspan="5" class="text-center text-muted py-4">No stock has been issued to your department yet.</td>
+                    </tr>
+                    <tr th:each="inv : ${inventories}">
+                        <td th:text="${inv.item.code}"></td>
+                        <td th:text="${inv.item.name}"></td>
+                        <td th:text="${inv.item.category.name}"></td>
+                        <td class="fw-bold" th:text="${inv.quantity}"></td>
+                        <td th:text="${inv.item.unit}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

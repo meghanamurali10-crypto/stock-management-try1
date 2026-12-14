@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Central Stock & Transactions', ~{::section})}">
+<section>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white fw-semibold">Record Stock Transaction</div>
+                <div class="card-body">
+                    <form th:action="@{/inventory/transactions}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Item</label>
+                            <select name="itemId" class="form-select" required>
+                                <option th:each="item : ${items}" th:value="${item.id}"
+                                        th:text="${item.code + ' - ' + item.name + ' (Bal: ' + item.quantity + ')'}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Transaction Type</label>
+                            <select name="type" class="form-select" required>
+                                <option th:each="t : ${transactionTypes}" th:value="${t}" th:text="${t}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Quantity (ADJUSTMENT may be negative)</label>
+                            <input type="number" name="quantity" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Remarks</label>
+                            <input type="text" name="remarks" class="form-control">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Post Transaction</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white fw-semibold">Central Stock Balances</div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr><th>Code</th><th>Item</th><th>Qty</th><th>Min</th><th>Unit</th><th>Ledger</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(items)}">
+                                <td colspan="6" class="text-center text-muted py-4">No active items found.</td>
+                            </tr>
+                            <tr th:each="item : ${items}">
+                                <td th:text="${item.code}"></td>
+                                <td th:text="${item.name}"></td>
+                                <td th:class="${item.quantity <= item.minStock} ? 'fw-bold text-danger' : 'fw-bold'"
+                                    th:text="${item.quantity}"></td>
+                                <td th:text="${item.minStock}"></td>
+                                <td th:text="${item.unit}"></td>
+                                <td><a th:href="@{'/inventory/stock-book/' + ${item.id}}" class="btn btn-sm btn-outline-secondary">Stock Book</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Approve Consolidated Indent', ~{::section})}">
+<section>
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <strong th:text="${req.requestNo}">CONS</strong>
+            <span class="text-muted small ms-2" th:text="'Source IDs: ' + ${req.sourceRequestIds}"></span>
+        </div>
+        <div class="card-body">
+            <form th:action="@{'/requests/approval/' + ${req.id} + '/decide'}" method="post">
+                <table class="table table-bordered">
+                    <thead class="table-light">
+                        <tr><th>Item Code</th><th>Item Name</th><th>Central Stock</th><th>Total Requested</th><th>Approved Qty (for Partial)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="line : ${req.items}">
+                            <td th:text="${line.item.code}"></td>
+                            <td th:text="${line.item.name}"></td>
+                            <td th:text="${line.item.quantity}"></td>
+                            <td th:text="${line.requestedQty}"></td>
+                            <td>
+                                <input type="number" th:name="${'approvedQty_' + line.item.id}"
+                                       class="form-control form-control-sm"
+                                       min="0" th:max="${line.requestedQty}" th:value="${line.requestedQty}">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="mb-3">
+                    <label class="form-label">Decision Remarks</label>
+                    <textarea name="remarks" class="form-control" rows="2"></textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" name="decision" value="APPROVED_BY_GSSSR" class="btn btn-success">
+                        Approve All
+                    </button>
+                    <button type="submit" name="decision" value="PARTIALLY_APPROVED_BY_GSSSR" class="btn btn-warning">
+                        Partially Approve (Use Inputs)
+                    </button>
+                    <button type="submit" name="decision" value="REJECTED_BY_GSSSR" class="btn btn-danger">
+                        Reject (Return to IETW)
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+</html>

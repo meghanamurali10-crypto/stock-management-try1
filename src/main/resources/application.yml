@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: college-inventory
+  profiles:
+    default: dev
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+
+inventory:
+  backup:
+    dir: ${BACKUP_DIR:./data/backups}
+    uploads-dir: ${UPLOADS_DIR:./data/uploads}
+    mysqldump-path: ${MYSQLDUMP_PATH:mysqldump}
+    cron: ${BACKUP_CRON:0 0 2 * * *}
+  notifications:
+    email:
+      enabled: ${EMAIL_NOTIFICATIONS_ENABLED:false}

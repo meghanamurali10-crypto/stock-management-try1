@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Reports & Import/Export', ~{::section})}">
+<section>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white fw-semibold">PDF Reports</div>
+                <div class="card-body">
+                    <form th:action="@{/reports/monthly/pdf}" method="get" class="mb-3">
+                        <label class="form-label">Monthly Stock Report</label>
+                        <div class="input-group input-group-sm">
+                            <select name="preset" class="form-select">
+                                <option value="current">Current Month</option>
+                                <option value="3m">Last 3 Months</option>
+                                <option value="6m">Last 6 Months</option>
+                                <option value="custom">Custom Range</option>
+                            </select>
+                            <input type="date" name="from" class="form-control">
+                            <input type="date" name="to" class="form-control">
+                            <button type="submit" class="btn btn-primary">Download PDF</button>
+                        </div>
+                    </form>
+
+                    <form th:action="@{/reports/stock-book/pdf}" method="get" class="mb-3">
+                        <label class="form-label">Item Stock Book PDF</label>
+                        <div class="input-group input-group-sm">
+                            <select name="itemId" class="form-select" required>
+                                <option th:each="i : ${items}" th:value="${i.id}" th:text="${i.code + ' - ' + i.name}"></option>
+                            </select>
+                            <input type="date" name="from" class="form-control">
+                            <input type="date" name="to" class="form-control">
+                            <button type="submit" class="btn btn-primary">Download PDF</button>
+                        </div>
+                    </form>
+
+                    <a th:href="@{/reports/import-export-logs/pdf}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-file-earmark-pdf me-1"></i>Download Import &amp; Export Logs PDF
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white fw-semibold">Excel / CSV Import &amp; Export</div>
+                <div class="card-body">
+                    <form th:action="@{/reports/import-items}" method="post" enctype="multipart/form-data" class="mb-4">
+                        <label class="form-label">Import Items (.xlsx or .csv)</label>
+                        <div class="small text-muted mb-2">Columns: code, name, category, quantity, unit, price, min, location, description</div>
+                        <div class="input-group input-group-sm">
+                            <input type="file" name="file" class="form-control" accept=".xlsx,.csv" required>
+                            <button type="submit" class="btn btn-success">Import</button>
+                        </div>
+                    </form>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a th:href="@{/reports/export/stock(format='xlsx')}" class="btn btn-outline-primary btn-sm">Stock (.xlsx)</a>
+                        <a th:href="@{/reports/export/stock(format='csv')}" class="btn btn-outline-primary btn-sm">Stock (.csv)</a>
+                        <a th:href="@{/reports/export/categories(format='xlsx')}" class="btn btn-outline-secondary btn-sm">Categories (.xlsx)</a>
+                        <a th:href="@{/reports/export/categories(format='csv')}" class="btn btn-outline-secondary btn-sm">Categories (.csv)</a>
+                        <a th:href="@{/reports/export/requests(format='xlsx')}" class="btn btn-outline-dark btn-sm">Requests (.xlsx)</a>
+                        <a th:href="@{/reports/export/requests(format='csv')}" class="btn btn-outline-dark btn-sm">Requests (.csv)</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

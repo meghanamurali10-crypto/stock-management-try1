@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('User Management', ~{::section})}">
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Portal Users</h5>
+        <a th:href="@{/admin/users/new}" class="btn btn-primary btn-sm"><i class="bi bi-person-plus me-1"></i>New User</a>
+    </div>
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr><th>Username</th><th>Full Name</th><th>Role</th><th>Dept</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="u : ${users}">
+                        <td th:text="${u.username}"></td>
+                        <td th:text="${u.fullName}"></td>
+                        <td><span class="badge bg-primary" th:text="${u.role}"></span></td>
+                        <td th:text="${u.department.code}"></td>
+                        <td>
+                            <span th:class="${u.status.name() == 'ACTIVE'} ? 'badge bg-success' : 'badge bg-danger'"
+                                  th:text="${u.status}"></span>
+                        </td>
+                        <td class="d-flex gap-1">
+                            <form th:if="${u.status.name() == 'INACTIVE'}" th:action="@{'/admin/users/' + ${u.id} + '/activate'}" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-success">Activate</button>
+                            </form>
+                            <form th:if="${u.status.name() == 'ACTIVE'}" th:action="@{'/admin/users/' + ${u.id} + '/deactivate'}" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Deactivate</button>
+                            </form>
+                            <form th:action="@{'/admin/users/' + ${u.id} + '/reset-password'}" method="post" class="d-flex gap-1">
+                                <input type="password" name="newPassword" class="form-control form-control-sm" placeholder="New pwd (8+)" minlength="8" required style="width: 120px;">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Reset</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

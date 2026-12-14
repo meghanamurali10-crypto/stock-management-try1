@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout('Dashboard', ~{::section})}">
+<section>
+    <form method="get" th:action="@{/dashboard}" class="row g-2 align-items-end mb-4">
+        <div class="col-auto">
+            <label class="form-label small mb-1">From</label>
+            <input type="date" name="from" class="form-control form-control-sm" th:value="${fromDate}">
+        </div>
+        <div class="col-auto">
+            <label class="form-label small mb-1">To</label>
+            <input type="date" name="to" class="form-control form-control-sm" th:value="${toDate}">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-sm btn-outline-primary">Apply Filter</button>
+        </div>
+    </form>
+
+    <!-- GSSSR Backup Banner -->
+    <div sec:authorize="hasRole('GSSSR')" class="mb-4">
+        <div th:class="${backupHealthy} ? 'alert alert-success d-flex justify-content-between align-items-center' : 'alert alert-danger d-flex justify-content-between align-items-center'">
+            <div>
+                <i class="bi bi-hdd-stack me-2"></i>
+                <strong>Last Successful Backup:</strong>
+                <span th:if="${lastBackupTime != null}" th:text="${#temporals.format(lastBackupTime, 'yyyy-MM-dd HH:mm')}">Never</span>
+                <span th:if="${lastBackupTime == null}">No backup recorded yet</span>
+            </div>
+            <a th:href="@{/admin/backups}" class="btn btn-sm btn-light">Manage Backups</a>
+        </div>
+    </div>
+
+    <!-- DEPARTMENT CARDS -->
+    <div class="row g-3" sec:authorize="hasRole('DEPARTMENT')">
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body">
+                <div class="text-muted small">Total Requests</div>
+                <div class="fs-3 fw-bold" th:text="${deptRequestsCount}">0</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body">
+                <div class="text-muted small">Pending</div>
+                <div class="fs-3 fw-bold text-warning" th:text="${deptPendingCount}">0</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body">
+                <div class="text-muted small">Issued</div>
+                <div class="fs-3 fw-bold text-success" th:text="${deptIssuedCount}">0</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body">
+                <div class="text-muted small">Items in My Stock</div>
+                <div class="fs-3 fw-bold text-primary" th:text="${deptStockCount}">0</div>
+            </div></div>
+        </div>
+    </div>
+
+    <!-- IETW / GSSSR CARDS -->
+    <div class="row g-3 mb-4" sec:authorize="hasAnyRole('IETW', 'GSSSR')">
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body">
+                <div class="text-muted small">Active Items</div>
+                <div class="fs-3 fw-bold" th:text="${totalActiveItems}">0</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body">
+                <div class="text-muted small">Low Stock Alerts</div>
+                <div class="fs-3 fw-bold text-danger" th:text="${lowStockCount}">0</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body">
+                <div class="text-muted small">Pending Consolidation</div>
+                <div class="fs-3 fw-bold text-warning" th:text="${pendingConsolidationCount}">0</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body">
+                <div class="text-muted small">Awaiting GSSSR / Distribution</div>
+                <div class="fs-3 fw-bold text-info" th:text="${awaitingApprovalCount + ' / ' + awaitingDistributionCount}">0 / 0</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm" sec:authorize="hasAnyRole('IETW', 'GSSSR')">
+        <div class="card-header bg-white fw-semibold">Stock Movement Summary (Selected Range)</div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr><th>Code</th><th>Item</th><th>Inward</th><th>Outward</th><th>Closing Balance</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${#lists.isEmpty(trendSummaries)}">
+                        <td colspan="5" class="text-center text-muted py-3">No stock movements in the selected date range.</td>
+                    </tr>
+                    <tr th:each="s : ${trendSummaries}">
+                        <td th:text="${s.itemCode}"></td>
+                        <td th:text="${s.itemName}"></td>
+                        <td class="text-success" th:text="${s.totalInward}"></td>
+                        <td class="text-danger" th:text="${s.totalOutward}"></td>
+                        <td class="fw-bold" th:text="${s.closingBalance}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

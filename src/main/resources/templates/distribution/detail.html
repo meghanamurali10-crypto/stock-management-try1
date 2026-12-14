@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Distribute & Issue Stock', ~{::section})}">
+<section>
+    <h5 class="mb-3" th:text="'Largest-Remainder Distribution: ' + ${req.requestNo}">Distribute</h5>
+    <form th:action="@{'/distribution/' + ${req.id} + '/issue'}" method="post">
+        <div class="card shadow-sm mb-3" th:each="plan : ${plans}">
+            <div class="card-header bg-white d-flex justify-content-between">
+                <strong th:text="${plan.itemCode + ' - ' + plan.itemName}">Item</strong>
+                <span class="small text-muted">
+                    Central Stock: <strong th:text="${plan.centralStock}">0</strong> |
+                    Remaining Approved: <strong th:text="${plan.approvedQty}">0</strong>
+                </span>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light">
+                        <tr><th>Department</th><th>Outstanding Requested</th><th>Issue Quantity (Editable)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="alloc : ${plan.allocations}">
+                            <td th:text="${alloc.departmentCode + ' - ' + alloc.departmentName}"></td>
+                            <td th:text="${alloc.requestedQty}"></td>
+                            <td style="max-width: 180px;">
+                                <input type="number"
+                                       th:name="${'alloc_' + plan.itemId + '_' + alloc.departmentId}"
+                                       class="form-control form-control-sm"
+                                       min="0"
+                                       th:value="${alloc.allocatedQty}">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-success"><i class="bi bi-box-arrow-up me-1"></i>Issue Stock to Departments</button>
+    </form>
+</section>
+</html>

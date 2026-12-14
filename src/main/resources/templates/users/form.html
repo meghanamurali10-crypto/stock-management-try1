@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Create User', ~{::section})}">
+<section>
+    <div class="card shadow-sm" style="max-width: 550px;">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Create Portal User</h5>
+            <form th:action="@{/admin/users}" th:object="${userForm}" method="post">
+                <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                    <p th:each="err : ${#fields.globalErrors()}" th:text="${err}" class="mb-0"></p>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Username</label>
+                    <input type="text" th:field="*{username}" class="form-control" required>
+                    <div class="text-danger small" th:errors="*{username}"></div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" th:field="*{fullName}" class="form-control" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Email</label>
+                    <input type="email" th:field="*{email}" class="form-control" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Password (min 8 characters)</label>
+                    <input type="password" th:field="*{password}" class="form-control" minlength="8" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Role</label>
+                    <select th:field="*{role}" class="form-select" required>
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"></option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Department</label>
+                    <select th:field="*{departmentId}" class="form-select" required>
+                        <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code + ' - ' + d.name}"></option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Create User</button>
+                <a th:href="@{/admin/users}" class="btn btn-outline-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</section>
+</html>

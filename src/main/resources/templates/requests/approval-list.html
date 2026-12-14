@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('GSSSR Approval Desk', ~{::section})}">
+<section>
+    <h5 class="mb-3">Consolidated Requests Awaiting GSSSR Decision</h5>
+    <div th:if="${#lists.isEmpty(mergedRequests)}" class="alert alert-info">
+        No consolidated requests are awaiting approval.
+    </div>
+    <div class="card shadow-sm" th:if="${!#lists.isEmpty(mergedRequests)}">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr><th>Merged No</th><th>Source IDs</th><th>Items</th><th>Created</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${mergedRequests}">
+                        <td class="fw-semibold" th:text="${r.requestNo}"></td>
+                        <td th:text="${r.sourceRequestIds}"></td>
+                        <td th:text="${#lists.size(r.items)}"></td>
+                        <td th:text="${#temporals.format(r.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                        <td><a th:href="@{'/requests/approval/' + ${r.id}}" class="btn btn-sm btn-primary">Review &amp; Decide</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

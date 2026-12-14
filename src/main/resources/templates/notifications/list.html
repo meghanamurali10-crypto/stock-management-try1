@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Notifications', ~{::section})}">
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">My Notifications</h5>
+        <form th:action="@{/notifications/read-all}" method="post">
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Mark All as Read</button>
+        </form>
+    </div>
+    <div class="list-group shadow-sm">
+        <div th:if="${#lists.isEmpty(notifications)}" class="list-group-item text-center text-muted py-4">
+            No notifications yet.
+        </div>
+        <div th:each="n : ${notifications}" class="list-group-item d-flex justify-content-between align-items-start"
+             th:classappend="${!n.read} ? 'list-group-item-light fw-semibold' : ''">
+            <div>
+                <div th:text="${n.title}">Title</div>
+                <div class="small text-muted fw-normal" th:text="${n.message}">Message</div>
+                <div class="small text-muted fw-normal" th:text="${#temporals.format(n.createdAt, 'yyyy-MM-dd HH:mm')}"></div>
+            </div>
+            <form th:if="${!n.read}" th:action="@{'/notifications/' + ${n.id} + '/read'}" method="post">
+                <button type="submit" class="btn btn-sm btn-outline-primary">Mark Read</button>
+            </form>
+        </div>
+    </div>
+</section>
+</html>
